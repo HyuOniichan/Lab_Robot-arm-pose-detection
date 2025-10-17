@@ -34,21 +34,22 @@ def normalize_angle(angle, real_min=0, real_max=180, servo_min=0, servo_max=180)
     servo_angle = normalized * (servo_max - servo_min) + servo_min
     return servo_angle
 
-def send_data(hand_grip: float, elbow_angle: float):
+def send_data(hand_grip: float, elbow_angle: float, base_angle: float):
     """
-    Sends 2 servo values to MCU via Serial.
+    Sends 3 servo values to MCU via Serial.
     Parameters:
         hand_grip (float): Value for hand grip servo (0-180).
         elbow_angle (float): Value for elbow angle servo (0-180).
-    Format: "<hand_grip>;<elbow_angle>\n"
-    Example: "90;180\n"
+        base_angle (float): Value for base rotation servo (0-180).
+    Format: "<hand_grip>;<elbow_angle>;<base_angle>\n"
+    Example: "90;180;90\n"
     """
     
     if mcu and mcu.is_open:
-        mapped_hand_grip = int(normalize_angle(hand_grip, 0.3, 2.5, 0, 90))
+        mapped_hand_grip = int(normalize_angle(hand_grip, 0.3, 2.5, 90, 180))
         mapped_elbow_angle = int(normalize_angle(elbow_angle, 10, 150, 0, 180))
         
-        command = f"{mapped_hand_grip};{int(mapped_elbow_angle)}\n"
+        command = f"{mapped_hand_grip};{int(mapped_elbow_angle)};{base_angle}\n"
         
         try:
             mcu.write(command.encode('utf-8'))
